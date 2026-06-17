@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Kaptain_Krochet / mouna-surprise</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#0d1117; font-family:'Courier New',monospace; }
+  #app { position:fixed; inset:0; }
+
+  /* ---------- ECRAN REPO ---------- */
+  #repo { position:absolute; inset:0; background:#0d1117; color:#c9d1d9; padding:18px;
+    display:flex; flex-direction:column; gap:14px; overflow-y:auto; }
+  .repo-head { display:flex; align-items:center; gap:8px; font-size:15px; color:#58a6ff; }
+  .repo-head b { color:#c9d1d9; }
+  .repo-card { border:1px solid #30363d; border-radius:8px; padding:16px; background:#161b22; }
+  .repo-card h2 { font-size:16px; margin-bottom:8px; }
+  .repo-card p { font-size:13px; color:#8b949e; line-height:1.6; }
+  .files { border:1px solid #30363d; border-radius:8px; overflow:hidden; }
+  .file { display:flex; gap:10px; padding:11px 14px; border-bottom:1px solid #21262d; font-size:13px; }
+  .file:last-child { border-bottom:none; }
+  .file span:first-child { color:#8b949e; }
+  .file span:last-child { margin-left:auto; color:#6e7681; font-size:11px; }
+  .openbtn { margin-top:6px; background:#238636; color:#fff; border:none; border-radius:8px;
+    padding:16px; font-size:16px; font-weight:bold; font-family:inherit; cursor:pointer; width:100%;
+    box-shadow:0 0 0 1px rgba(240,246,252,.1); }
+  .openbtn:active { background:#2ea043; }
+
+  /* ---------- GENERIQUE ECRANS ---------- */
+  .screen { position:absolute; inset:0; display:none; flex-direction:column;
+    align-items:center; justify-content:center; gap:18px; padding:26px; text-align:center; }
+  .greenglow { color:#00ff41; text-shadow:0 0 8px #00ff41; }
+
+  /* ---------- BOOT ---------- */
+  #boot { position:absolute; inset:0; display:none; padding:16px; color:#00ff41; font-size:13px;
+    line-height:1.6; overflow:hidden; text-shadow:0 0 6px rgba(0,255,65,.6); white-space:pre-wrap; }
+
+  /* ---------- MOT DE PASSE BRUTE FORCE ---------- */
+  #pass { background:#000; }
+  #pass .ptitle { color:#00ff41; font-size:15px; text-shadow:0 0 8px #00ff41; letter-spacing:1px; }
+  #pass .pwd { font-size:30px; letter-spacing:6px; color:#00ff41; text-shadow:0 0 14px #00ff41; min-height:42px; }
+  #pass .pstat { color:#ffd000; font-size:13px; }
+
+  /* ---------- SCAN IRIS ---------- */
+  #iris { background:#000; }
+  .eye { width:200px; height:200px; max-width:60vw; max-height:60vw; border-radius:50%;
+    border:3px solid #00ff41; position:relative; overflow:hidden;
+    box-shadow:0 0 30px rgba(0,255,65,.5); background:radial-gradient(circle,#001a08,#000); }
+  .eye .pupil { position:absolute; top:50%; left:50%; width:38%; height:38%; transform:translate(-50%,-50%);
+    border-radius:50%; background:#00ff41; box-shadow:0 0 24px #00ff41; }
+  .eye .ring { position:absolute; inset:18%; border:2px solid rgba(0,255,65,.4); border-radius:50%; }
+  .eye .scanline { position:absolute; left:0; width:100%; height:3px; background:#00ff41;
+    box-shadow:0 0 12px #00ff41; animation:scanmove 1.6s linear infinite; }
+  @keyframes scanmove { 0%{top:0;} 100%{top:100%;} }
+  #iris .istat { color:#00ff41; font-size:14px; text-shadow:0 0 8px #00ff41; }
+
+  /* ---------- GPS ---------- */
+  #gps { background:#000; }
+  .radar { width:200px; height:200px; max-width:60vw; max-height:60vw; border-radius:50%;
+    border:2px solid #00ff41; position:relative; overflow:hidden; box-shadow:0 0 26px rgba(0,255,65,.4); }
+  .radar::before { content:''; position:absolute; inset:0;
+    background:conic-gradient(from 0deg, rgba(0,255,65,.5), transparent 40%); animation:spin 2s linear infinite; }
+  @keyframes spin { to{transform:rotate(360deg);} }
+  .radar .dot { position:absolute; width:12px; height:12px; background:#ff2d6b; border-radius:50%;
+    top:42%; left:58%; box-shadow:0 0 14px #ff2d6b; animation:blink 1s infinite; }
+  #gps .coords { color:#00ff41; font-size:15px; text-shadow:0 0 8px #00ff41; letter-spacing:1px; }
+  #gps .gstat { color:#ffd000; font-size:13px; }
+
+  /* ---------- MATRIX ---------- */
+  #matrix { position:absolute; inset:0; display:none; background:#000; }
+
+  /* ---------- TERMINAL ---------- */
+  #term { position:absolute; inset:0; display:none; padding:16px; color:#00ff41; font-size:13px;
+    line-height:1.5; overflow:hidden; text-shadow:0 0 6px rgba(0,255,65,.7); white-space:pre-wrap; word-break:break-all; }
+  #term .big { font-size:18px; font-weight:bold; margin:14px 0; display:block; }
+
+  /* ---------- LOADER ---------- */
+  #loader { background:#000; }
+  #loader .label { color:#00ff41; font-size:16px; text-shadow:0 0 8px #00ff41; letter-spacing:1px; }
+  #loader .bar { width:100%; max-width:340px; height:26px; border:2px solid #00ff41; border-radius:4px;
+    overflow:hidden; background:#001a08; }
+  #loader .fill { height:100%; width:0%; background:linear-gradient(90deg,#00ff41,#0aff9d);
+    box-shadow:0 0 14px #00ff41; transition:width .15s linear; }
+  #loader .pct { color:#00ff41; font-size:34px; font-weight:bold; text-shadow:0 0 14px #00ff41; }
+
+  /* ---------- SCAN SOUVENIRS ---------- */
+  #memory { position:absolute; inset:0; display:none; padding:18px; color:#00ff41; font-size:13px;
+    line-height:1.7; overflow:hidden; text-shadow:0 0 6px rgba(0,255,65,.6); }
+  #memory .mtitle { font-size:15px; font-weight:bold; margin-bottom:12px; letter-spacing:1px; }
+  #memory .mline { display:flex; }
+  #memory .stolen { margin-left:auto; color:#ff2d6b; text-shadow:0 0 6px #ff2d6b; }
+
+  /* ---------- ALERTE ---------- */
+  #alert { background:#1a0000; }
+  #alert.flash { animation:redflash .4s infinite; }
+  @keyframes redflash { 0%,100%{background:#1a0000;} 50%{background:#5c0000;} }
+  .warnrow { display:flex; gap:14px; font-size:46px; }
+  .warnrow span { animation:shake .3s infinite; }
+  @keyframes shake { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-6px);} }
+  #alert .atitle { color:#ff2d2d; font-size:24px; font-weight:bold; letter-spacing:2px; text-shadow:0 0 12px #ff2d2d; }
+  #alert .asub { color:#ff8a8a; font-size:18px; font-weight:bold; }
+  #alert .scan { color:#ffd000; font-size:14px; }
+
+  /* ---------- FINAL ---------- */
+  #final { background:radial-gradient(circle at 50% 40%, #2a0a1f 0%, #0d0208 80%); }
+  #final .heart { font-size:90px; animation:beat 1s ease-in-out infinite; filter:drop-shadow(0 0 24px #ff2d6b); }
+  @keyframes beat { 0%,100%{transform:scale(1);} 25%{transform:scale(1.18);} 40%{transform:scale(1);} 60%{transform:scale(1.12);} }
+  #final h1 { color:#ff5b8a; font-size:23px; font-weight:bold; text-shadow:0 0 18px #ff2d6b; line-height:1.4; }
+  #final .signed { color:#00ff41; font-size:15px; text-shadow:0 0 8px #00ff41; letter-spacing:1px; }
+  #final .love { color:#ffc2d4; font-size:15px; line-height:1.7; max-width:320px; }
+  #final.show { animation:fadein 1.2s ease; }
+  @keyframes fadein { from{opacity:0;} to{opacity:1;} }
+  .confetti { position:absolute; top:-30px; font-size:22px; animation:fall linear forwards; }
+  @keyframes fall { to{ transform:translateY(110vh) rotate(360deg); opacity:0; } }
+
+  .blink { animation:blink 1s step-start infinite; }
+  @keyframes blink { 50%{opacity:0;} }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- REPO -->
+  <div id="repo">
+    <div class="repo-head">🐙 <span>Kaptain_Krochet</span> / <b>mouna-surprise</b></div>
+    <div class="repo-card">
+      <h2>📦 mouna-surprise</h2>
+      <p>Un petit projet secret... ouvre-le pour voir ce que j'ai préparé pour toi 💚</p>
+    </div>
+    <div class="files">
+      <div class="file"><span>📄 index.html</span><span>il y a 2 min</span></div>
+      <div class="file"><span>📄 secret.js</span><span>il y a 2 min</span></div>
+      <div class="file"><span>📄 pour_mouna.md</span><span>il y a 2 min</span></div>
+      <div class="file"><span>📁 .core</span><span>il y a 2 min</span></div>
+    </div>
+    <button class="openbtn" id="startBtn">▶ Ouvrir le projet</button>
+  </div>
+
+  <!-- BOOT -->
+  <div id="boot"></div>
+
+  <!-- MOT DE PASSE -->
+  <div id="pass" class="screen">
+    <div class="ptitle">🔓 FORCE BRUTE DU MOT DE PASSE</div>
+    <div class="pwd" id="pwd"></div>
+    <div class="pstat" id="pstat">tentatives: 0</div>
+  </div>
+
+  <!-- IRIS -->
+  <div id="iris" class="screen">
+    <div class="ptitle greenglow">🔍 SCAN BIOMÉTRIQUE DE L'IRIS</div>
+    <div class="eye"><div class="ring"></div><div class="pupil"></div><div class="scanline"></div></div>
+    <div class="istat" id="istat">analyse de la rétine...</div>
+  </div>
+
+  <!-- GPS -->
+  <div id="gps" class="screen">
+    <div class="ptitle greenglow">📡 LOCALISATION DE LA CIBLE</div>
+    <div class="radar"><div class="dot"></div></div>
+    <div class="coords" id="coords">--.------ , --.------</div>
+    <div class="gstat" id="gstat">triangulation en cours...</div>
+  </div>
+
+  <!-- MATRIX -->
+  <canvas id="matrix"></canvas>
+
+  <!-- TERMINAL -->
+  <div id="term"></div>
+
+  <!-- LOADER -->
+  <div id="loader" class="screen">
+    <div class="label" id="loaderLabel">CHARGEMENT DU VIRUS...</div>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="pct" id="pct">0%</div>
+  </div>
+
+  <!-- SOUVENIRS -->
+  <div id="memory">
+    <div class="mtitle">📂 SCAN DES SOUVENIRS — fichiers détectés</div>
+    <div id="mlist"></div>
+  </div>
+
+  <!-- ALERTE -->
+  <div id="alert" class="screen">
+    <div class="warnrow"><span>⚠️</span><span>🛑</span><span>⚠️</span></div>
+    <div class="atitle">ALERTE ANTIVIRUS</div>
+    <div class="asub" id="alertSub">PIRATAGE DU CŒUR DE MOUNA EN COURS</div>
+    <div class="scan" id="alertScan">scan en cours...</div>
+  </div>
+
+  <!-- FINAL -->
+  <div id="final" class="screen">
+    <div class="heart">💚</div>
+    <h1>MOUNA'S HEART<br>HACKED BY KAPTAIN_KROCHET</h1>
+    <div class="signed">// accès root accordé à vie ✅</div>
+    <div class="love" id="loveMsg">Désolé Mouna, ton cœur est officiellement piraté... et le pirate n'a aucune intention de partir 💍</div>
+  </div>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function showFlex(id){ $(id).style.display='flex'; }
+function showBlock(id){ $(id).style.display='block'; }
+function hide(id){ $(id).style.display='none'; }
+
+// ----- SON -----
+let actx;
+function beep(freq=440, dur=0.08, type='square', vol=0.05){
+  try{
+    if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.type=type; o.frequency.value=freq; o.connect(g); g.connect(actx.destination);
+    g.gain.value=vol; o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+dur);
+    o.stop(actx.currentTime+dur);
+  }catch(e){}
+}
+
+// ----- BOOT -----
+const bootLines = [
+  "Kaptain_Krochet OS v14.02 — initialisation...",
+  "[ OK ] chargement du noyau heart_engine",
+  "[ OK ] montage du module ./core/mouna",
+  "[ OK ] connexion au satellite d'amour",
+  "[ OK ] vérification des permissions root",
+  "[WARN] pare-feu romantique actif — contournement requis",
+  "[ OK ] activation du protocole KROCHET",
+  "démarrage de l'opération: VOL_DE_COEUR ..."
+];
+async function runBoot(){
+  const b=$('boot'); b.innerHTML='';
+  for(const l of bootLines){
+    const d=document.createElement('div'); d.textContent=l; b.appendChild(d);
+    beep(180+Math.random()*120,0.03); await sleep(260);
+  }
+  await sleep(500);
+}
+
+// ----- MOT DE PASSE BRUTE FORCE -----
+async function runPass(){
+  const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&";
+  const target="M0UNA_4EVER".split("");
+  let locked=Array(target.length).fill("*");
+  let tries=0;
+  for(let i=0;i<target.length;i++){
+    for(let spin=0; spin<6; spin++){
+      locked[i]=chars[Math.floor(Math.random()*chars.length)];
+      $('pwd').textContent=locked.join("");
+      tries+=Math.floor(Math.random()*900+100);
+      $('pstat').textContent="tentatives: "+tries.toLocaleString();
+      beep(300+Math.random()*500,0.02); await sleep(60);
+    }
+    locked[i]=target[i]; $('pwd').textContent=locked.join("");
+    beep(700,0.05); await sleep(120);
+  }
+  $('pstat').textContent="✅ MOT DE PASSE TROUVÉ"; $('pstat').style.color="#00ff41";
+  beep(523,0.1); await sleep(900);
+}
+
+// ----- IRIS -----
+async function runIris(){
+  const steps=["analyse de la rétine...","détection des points de fusion...","correspondance: 98.7% 💚","✅ IRIS VALIDÉ — c'est bien elle"];
+  for(const s of steps){ $('istat').textContent=s; beep(440,0.05); await sleep(900); }
+  await sleep(400);
+}
+
+// ----- GPS -----
+async function runGps(){
+  for(let i=0;i<22;i++){
+    const lat=(Math.random()*80-40).toFixed(6), lon=(Math.random()*160-80).toFixed(6);
+    $('coords').textContent=lat+" , "+lon;
+    beep(250+Math.random()*200,0.02); await sleep(90);
+  }
+  $('coords').textContent="❤ , ❤";
+  $('gstat').textContent="✅ CIBLE LOCALISÉE: dans mon cœur";
+  $('gstat').style.color="#00ff41";
+  beep(659,0.1); await sleep(1100);
+}
+
+// ----- MATRIX -----
+let matrixRAF, drops=[];
+const cv=$('matrix'), ctx=cv.getContext('2d');
+const glyphs="01ﾊﾐﾋｰｳ$#@&%KAPTAINKROCHETMOUNA<>{}[]".split("");
+function initMatrix(){ cv.width=innerWidth; cv.height=innerHeight;
+  const cols=Math.floor(cv.width/14); drops=Array(cols).fill(1).map(()=>Math.random()*cv.height/14); }
+function drawMatrix(){
+  ctx.fillStyle='rgba(0,0,0,0.08)'; ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.fillStyle='#00ff41'; ctx.font='14px monospace';
+  for(let i=0;i<drops.length;i++){
+    ctx.fillText(glyphs[Math.floor(Math.random()*glyphs.length)], i*14, drops[i]*14);
+    if(drops[i]*14>cv.height && Math.random()>0.975) drops[i]=0; drops[i]++;
+  }
+  matrixRAF=requestAnimationFrame(drawMatrix);
+}
+addEventListener('resize', ()=>{ if($('matrix').style.display!=='none') initMatrix(); });
+
+// ----- TERMINAL -----
+const codeA=[
+  "import krochet from './core/heart_engine'",
+  "const target = { name:'Mouna', status:'unprotected' }",
+  "[*] établissement de la connexion sécurisée...",
+  "ssh root@mouna.heart -p 1402",
+  "bypassing firewall ████████ OK",
+  "decrypting feelings.dat ...",
+  "for(let i=0;i<love.length;i++) inject(love[i])",
+  "WARNING: pare-feu romantique détecté"
+];
+const codeB=[
+  "exploit: cuteness_overflow.exe lancé",
+  "0x4D6F756E61 0x4C6F7665 0x4B72 0xCAFE",
+  "function stealHeart(){ return forever }",
+  "sudo rm -rf /barrieres/*"
+];
+const codeC=[
+  "[+] accès au cœur: GRANTED",
+  "patch appliqué: never_let_go.patch",
+  "git commit -m 'mouna est à moi 💍'",
+  "git push origin pour-toujours --force"
+];
+async function typeTerminal(lines, delay=60){
+  const t=$('term');
+  for(const line of lines){
+    const div=document.createElement('div'); t.appendChild(div); div.textContent="> "+line;
+    if(Math.random()>0.6) beep(200+Math.random()*400,0.03);
+    t.scrollTop=t.scrollHeight; await sleep(delay+Math.random()*40);
+  }
+}
+
+// ----- LOADER -----
+function fillBar(from,to,stepMs){
+  return new Promise(res=>{
+    let v=from;
+    const int=setInterval(()=>{
+      v+=Math.random()*4+1;
+      if(v>=to){ v=to; clearInterval(int); res(); }
+      $('fill').style.width=v+'%'; $('pct').textContent=Math.floor(v)+'%';
+      if(Math.random()>0.7) beep(300+v*4,0.02);
+    }, stepMs);
+  });
+}
+async function runLoader(label){
+  $('loaderLabel').textContent=label;
+  $('fill').style.width='0%'; $('pct').textContent='0%';
+  await fillBar(0,100,38);
+}
+
+// ----- SOUVENIRS -----
+const memFiles=[
+  "premier_message.txt","son_sourire.mp4","premier_rdv.jpg",
+  "sa_voix.mp3","la_demande.html","notre_avenir.zip"
+];
+async function runMemory(){
+  const list=$('mlist'); list.innerHTML='';
+  for(const f of memFiles){
+    const row=document.createElement('div'); row.className='mline';
+    row.innerHTML="<span>📄 "+f+"</span><span class='stolen'>[ VOLÉ ]</span>";
+    list.appendChild(row); beep(300+Math.random()*300,0.04); await sleep(450);
+  }
+  await sleep(600);
+}
+
+// ----- CONFETTIS -----
+function confettiHearts(){
+  const e=['💚','💖','💍','💕','✨'];
+  for(let i=0;i<46;i++){
+    const c=document.createElement('div'); c.className='confetti';
+    c.textContent=e[Math.floor(Math.random()*e.length)];
+    c.style.left=Math.random()*100+'vw';
+    c.style.animationDuration=(2.5+Math.random()*2.5)+'s';
+    c.style.animationDelay=(Math.random()*1.8)+'s';
+    $('final').appendChild(c);
+  }
+}
+
+// ===== SEQUENCE PRINCIPALE =====
+async function runHack(){
+  hide('repo');
+
+  // boot
+  showBlock('boot'); await runBoot(); hide('boot');
+
+  // flash vert
+  document.body.style.background='#00ff41'; beep(880,0.15); await sleep(180);
+  document.body.style.background='#000'; await sleep(120);
+
+  // mot de passe
+  showFlex('pass'); await runPass(); hide('pass');
+
+  // iris
+  showFlex('iris'); await runIris(); hide('iris');
+
+  // matrix
+  showBlock('matrix'); initMatrix(); drawMatrix(); await sleep(3000);
+  cancelAnimationFrame(matrixRAF); hide('matrix');
+
+  // terminal A
+  showBlock('term'); $('term').innerHTML=''; await typeTerminal(codeA,55);
+  const b1=document.createElement('span'); b1.className='big'; b1.textContent="⚡ CHARGEMENT DU VIRUS...";
+  $('term').appendChild(b1); await sleep(700); hide('term');
+
+  // loader 1
+  showFlex('loader'); await runLoader("TÉLÉCHARGEMENT DES DONNÉES DU CŒUR"); await sleep(400); hide('loader');
+
+  // gps
+  showFlex('gps'); await runGps(); hide('gps');
+
+  // terminal B
+  showBlock('term'); $('term').innerHTML=''; await typeTerminal(codeB,55); await sleep(300); hide('term');
+
+  // souvenirs
+  showBlock('memory'); await runMemory(); hide('memory');
+
+  // ALERTE
+  showFlex('alert'); $('alert').classList.add('flash');
+  $('alertSub').textContent="PIRATAGE DU CŒUR DE MOUNA EN COURS";
+  if(navigator.vibrate) navigator.vibrate([200,100,200,100,400]);
+  for(let i=0;i<6;i++){ beep(140,0.12,'sawtooth',0.08); await sleep(280); }
+  let dots=0; const si=setInterval(()=>{ dots=(dots+1)%4; $('alertScan').textContent="scan en cours"+".".repeat(dots); },300);
+  await sleep(1800); clearInterval(si); $('alert').classList.remove('flash'); hide('alert');
+
+  // loader 2
+  showFlex('loader'); await runLoader("INJECTION DES SENTIMENTS"); await sleep(400); hide('loader');
+
+  // terminal C
+  showBlock('term'); $('term').innerHTML=''; await typeTerminal(codeC,55);
+  const inj=document.createElement('span'); inj.className='big'; inj.style.color='#ff5b8a';
+  inj.innerHTML="💔 CŒUR PIRATÉ — INJECTION DES DONNÉES EN COURS<span class='blink'>_</span>";
+  $('term').appendChild(inj); await sleep(1600); hide('term');
+
+  // FINAL
+  document.body.style.background='#0d0208';
+  showFlex('final'); $('final').classList.add('show'); confettiHearts();
+  beep(523,0.12); await sleep(130); beep(659,0.12); await sleep(130); beep(784,0.2);
+}
+
+$('startBtn').addEventListener('click', ()=>{
+  try{ if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
+  runHack();
+});
+</script>
+</body>
+</html>
